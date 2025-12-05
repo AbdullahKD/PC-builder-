@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Build Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .component-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .compatibility-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .compatibility-item h4 {
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 0.95em;
+        }
+
+        .compatibility-item p {
+            color: #666;
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+
+        .bottleneck-warning {
+            padding: 12px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .bottleneck-warning h4 {
+            color: #856404;
+            margin-bottom: 6px;
+            font-size: 0.95em;
+        }
+
+        .recommendation {
+            padding: 12px;
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .recommendation h4 {
+            color: #155724;
+            margin-bottom: 6px;
+            font-size: 0.95em;
+        }
+
+        .recommendation p {
+            color: #155724;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .performance-score {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .performance-score h3 {
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+
+        .score-number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .bottleneck-display {
+            font-size: 0.85em;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            padding: 15px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            margin: 15px 0 10px 0;
+            color: #333;
+            font-size: 1em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ PC Build Advisor</h1>
+            <p class="subtitle">2025 Edition - AI-Powered Component Analysis</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Component Selection -->
+            <div class="card">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                    Component Selection
+                </h2>
+
+                <div class="component-group">
+                    <label for="cpu">Processor (CPU)</label>
+                    <select id="cpu">
+                        <option value="">Select CPU</option>
+                        <option value="Intel Core i9-14900K">Intel Core i9-14900K</option>
+                        <option value="Intel Core i7-14700K">Intel Core i7-14700K</option>
+                        <option value="Intel Core i5-14600K">Intel Core i5-14600K</option>
+                        <option value="AMD Ryzen 9 9950X3D">AMD Ryzen 9 9950X3D</option>
+                        <option value="AMD Ryzen 7 9700X">AMD Ryzen 7 9700X</option>
+                        <option value="AMD Ryzen 5 9600X">AMD Ryzen 5 9600X</option>
+                        <option value="AMD Ryzen 5 9500F">AMD Ryzen 5 9500F</option>
+                    </select>
+                </div>
+
+                <div class="component-group">
+                    <label for="gpu">Graphics Card (GPU)</label>
+                    <select id="gpu">
+                        <option value="">Select GPU</option>
+                        <option value="NVIDIA RTX 5090">NVIDIA RTX 5090</option>
+                        <option value="NVIDIA RTX 5080">NVIDIA RTX 5080</option>
+                        <option value="NVIDIA RTX 5070">NVIDIA RTX 5070</option>
+                        <option value="NVIDIA RTX 5060">NVIDIA RTX 5060</option>
+                        <option value="NVIDIA RTX 4090">NVIDIA RTX 4090</option>
+                        <option value="NVIDIA RTX 4080 Super">NVIDIA RTX 4080 Super</option>
+                        <option value="NVIDIA RTX 4070 Ti Super">NVIDIA RTX 4070 Ti Super</option>
+                        <option value="NVIDIA RTX 4070">NVIDIA RTX 4070</option>
+                    </select>
+                </div>
+
+                <div class="component-group">
+                    <label for="motherboard">Motherboard</label>
+                    <select id="motherboard">
+                        <option value="">Select Motherboard</option>
+                        <option value="ASUS Z790 HERO">ASUS Z790 HERO</option>
+                        <option value="MSI B650 TOMAHAWK">MSI B650 TOMAHAWK</option>
+                        <option value="ASUS B760 PLUS">ASUS B760 PLUS</option>
+                        <option value="Gigabyte X670 AORUS">Gigabyte X670 AORUS</option>
+                    </select>
+                </div>
+
+                <div class="component-group">
+                    <label for="ram">Memory (RAM)</label>
+                    <select id="ram">
+                        <option value="">Select RAM</option>
+                        <option value="G.Skill Trident Z5 32GB DDR5">G.Skill Trident Z5 32GB DDR5</option>
+                        <option value="Corsair Vengeance 32GB DDR5">Corsair Vengeance 32GB DDR5</option>
+                        <option value="Kingston Fury Beast 16GB DDR5">Kingston Fury Beast 16GB DDR5</option>
+                    </select>
+                </div>
+
+                <div class="component-group">
+                    <label for="psu">Power Supply (PSU)</label>
+                    <select id="psu">
+                        <option value="">Select PSU</option>
+                        <option value="Corsair RM850x">Corsair RM850x</option>
+                        <option value="Seasonic Focus GX-750">Seasonic Focus GX-750</option>
+                        <option value="Cooler Master MWE 650">Cooler Master MWE 650</option>
+                    </select>
+                </div>
+
+                <div class="component-group">
+                    <label for="resolution">Target Resolution</label>
+                    <select id="resolution">
+                        <option value="1080p">1080p (Full HD)</option>
+                        <option value="1440p">1440p (2K)</option>
+                        <option value="4K">4K (Ultra HD)</option>
+                    </select>
+                </div>
+
+                <button class="analyze-btn" onclick="analyzeSystem()">🔍 Analyze Build</button>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="card">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                    Analysis Results
+                </h2>
+
+                <div id="results-content">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <p>Select all components and click "Analyze Build" to see results</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div class="card">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                    Upgrade Recommendations
+                </h2>
+                <div id="recommendations-content">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⭐</div>
+                        <p>Recommendations will appear here after analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - change this to match your Prolog server
+        const SERVER_URL = 'http://localhost:8080/analyze';
+
+        async function analyzeSystem() {
+            const cpu = document.getElementById('cpu').value;
+            const gpu = document.getElementById('gpu').value;
+            const motherboard = document.getElementById('motherboard').value;
+            const ram = document.getElementById('ram').value;
+            const psu = document.getElementById('psu').value;
+            const resolution = document.getElementById('resolution').value;
+
+            if (!cpu || !gpu || !motherboard || !ram || !psu) {
+                alert('Please select all components before analyzing.');
+                return;
+            }
+
+            // Show loading state
+            const resultsContent = document.getElementById('results-content');
+            resultsContent.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing your build...</p>
+                </div>
+            `;
+
+            try {
+                // Call Prolog server
+                const response = await fetch(SERVER_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cpu: cpu,
+                        gpu: gpu,
+                        motherboard: motherboard,
+                        ram: ram,
+                        psu: psu,
+                        resolution: resolution
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const results = await response.json();
+                displayResults(results);
+            } catch (error) {
+                console.error('Error:', error);
+                resultsContent.innerHTML = `
+                    <div class="error-message">
+                        <strong>Error connecting to server</strong><br>
+                        Make sure the Prolog server is running on port 8080.<br>
+                        Start it with: <code>?- start_server(8080).</code><br><br>
+                        Error details: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(results) {
+            const resultsContent = document.getElementById('results-content');
+            const recommendationsContent = document.getElementById('recommendations-content');
+
+            let statusClass = 'status-good';
+            let statusText = '✓ Excellent';
+
+            if (results.status === 'warning') {
+                statusClass = 'status-warning';
+                statusText = '⚠ Good';
+            } else if (results.status === 'error') {
+                statusClass = 'status-error';
+                statusText = '✗ Needs Attention';
+            }
+
+            let html = `
+                <div class="performance-score">
+                    <h3>Overall Performance Score</h3>
+                    <div class="score-number">${results.score}/100</div>
+                    <div class="bottleneck-display">Bottleneck: ${results.bottleneck_percent.toFixed(1)}%</div>
+                </div>
+                
+                <div class="status-indicator ${statusClass}">
+                    ${statusText}
+                </div>
+
+                <h3 class="section-title">Compatibility Check</h3>
+            `;
+
+            results.compatibility.forEach(item => {
+                html += `
+                    <div class="compatibility-item">
+                        <h4>${item.issue}: ${item.status}</h4>
+                        <p>${item.detail}</p>
+                    </div>
+                `;
+            });
+
+            if (results.bottlenecks && results.bottlenecks.length > 0) {
+                html += `<h3 class="section-title">Detected Bottlenecks</h3>`;
+                results.bottlenecks.forEach(bottleneck => {
+                    html += `
+                        <div class="bottleneck-warning">
+                            <h4>${bottleneck.component} (${bottleneck.severity})</h4>
+                            <p>${bottleneck.detail}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                html += `
+                    <h3 class="section-title">Bottleneck Analysis</h3>
+                    <div class="compatibility-item">
+                        <h4>No Significant Bottlenecks</h4>
+                        <p>Your components are well-balanced for the selected resolution.</p>
+                    </div>
+                `;
+            }
+
+            resultsContent.innerHTML = html;
+
+            // Display recommendations
+            if (results.recommendations && results.recommendations.length > 0) {
+                let recHtml = '';
+                results.recommendations.forEach(rec => {
+                    recHtml += `
+                        <div class="recommendation">
+                            <h4>${rec.type} - Priority: ${rec.priority}</h4>
+                            <p>${rec.suggestion}</p>
+                        </div>
+                    `;
+                });
+                recommendationsContent.innerHTML = recHtml;
+            } else {
+                recommendationsContent.innerHTML = `
+                    <div class="compatibility-item">
+                        <h4>No Upgrades Needed</h4>
+                        <p>Your current build is well-optimized. No immediate upgrades recommended.</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+
+</html>
